@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MachOKnife — macOS 上的 Mach-O 查看与编辑工具</title>
-<meta name="description" content="MachOKnife 是原生 macOS 应用：用 MachOView 式结构树逐字段查看 Mach-O、通用二进制与静态库，并提供 Retag、XCFramework 打包、合并/拆分/移除架构、污染检查，同样的能力也以命令行 machoe-cli 提供。">
+<meta name="description" content="MachOKnife 是原生 macOS 应用：多标签分析 Mach-O、通用二进制与静态库，提供概览体检、依赖编辑、符号与字符串搜索、Objective-C 头文件还原、签名核对、对比和 XCFramework 打包，同样的能力也以命令行 machoe-cli 提供。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MachOKnife — macOS 上的 Mach-O 查看与编辑工具">
 <meta property="og:description" content="逐字段查看与编辑可执行文件、dylib、Framework、通用二进制与静态库；附带命令行 machoe-cli。">
@@ -70,7 +70,7 @@
         <div>
           <div class="tag"><b>DWG MK-01</b> · <span data-i="hero.tag">macOS 上的 Mach-O 查看与编辑工具</span></div>
           <h1 data-ih="hero.h1">把 Mach-O<br><span class="stroke">一层层</span>拆开</h1>
-          <p class="lead" data-ih="hero.lead">MachOKnife 是原生 macOS 应用：用 MachOView 式结构树逐字段查看可执行文件、dylib、Framework、通用二进制和静态库，附带 Retag、XCFramework 打包、合并 / 拆分 / 移除架构、污染检查等工具；同一套能力也以命令行 <code>machoe-cli</code> 提供。</p>
+          <p class="lead" data-ih="hero.lead">MachOKnife 是原生 macOS 应用：打开可执行文件、dylib、Framework、通用二进制或静态库，先看概览和体检，再深入符号、字符串、Objective-C、签名和逐字段结构；还能直接修改依赖、更改平台、打包 XCFramework、合并 / 拆分架构。同一套能力也以命令行 <code>machoe-cli</code> 提供。</p>
           <div class="cta" id="cta">
             <a class="btn primary dl-arm" href="https://github.com/wangwanjie/MachOKnife/releases/latest">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
@@ -81,7 +81,7 @@
               <span><span data-i="dl.intel">下载 Intel 版</span><small class="dl-file-intel">x86_64 · DMG</small></span>
             </a>
           </div>
-          <div class="cta-meta"><span class="ver">v1.7.0</span> · <span data-i="hero.meta">macOS 13 及以上 · Developer ID 签名并经 Apple 公证 · Sparkle 自动更新</span> · <a href="https://github.com/wangwanjie/MachOKnife/releases" data-i="hero.all">全部版本</a></div>
+          <div class="cta-meta"><span class="ver">v2.0.0</span> · <span data-i="hero.meta">macOS 13 及以上 · Developer ID 签名并经 Apple 公证 · Sparkle 自动更新</span> · <a href="https://github.com/wangwanjie/MachOKnife/releases" data-i="hero.all">全部版本</a></div>
         </div>
         <aside class="titleblock" data-ia="a.tb" aria-label="解剖样本信息">
           <div class="tb-h"><span data-i="tb.title">样本</span><span>SHEET 01 / 05</span></div>
@@ -139,25 +139,31 @@
       <div class="sec-head rv">
         <div class="sec-no">02</div>
         <div>
-          <div class="tag" data-i="br.tag">结构浏览器</div>
-          <h2 data-i="br.h">每个字段都标出偏移与原始字节</h2>
-          <p data-i="br.p">左侧结构树，右侧字段级 Detail 表与十六进制 Data 视图，排布方式与 MachOView 一致。</p>
+          <div class="tag" data-i="br.tag">工作区</div>
+          <h2 data-i="br.h">先看结论，再看每一个字节</h2>
+          <p data-i="br.p">打开文件就能知道它是什么、谁签的名、有没有问题；需要时一路深入到原始字节。</p>
         </div>
       </div>
       <div class="rv">
         <div class="dim"><span>DETAIL A · 1 : 1</span></div>
         <figure class="detail">
-          <img src="assets/img/main-window-1600.webp" srcset="assets/img/main-window-800.webp 800w, assets/img/main-window-1600.webp 1600w" sizes="(max-width: 1280px) 96vw, 1220px" width="1600" height="944" loading="lazy" decoding="async" alt="MachOKnife 主窗口：左侧结构树，右侧为 Sparkle.framework 的加载命令列表" data-ialt="alt.main">
-          <figcaption><span class="tag">FIG. A</span><span data-i="br.cap">主工作区：左侧浏览结构树，右侧查看每个字段的原始偏移与数据。</span></figcaption>
+          <img src="assets/img/main-window-1600.webp" srcset="assets/img/main-window-800.webp 800w, assets/img/main-window-1600.webp 1600w" sizes="(max-width: 1280px) 96vw, 1220px" width="1600" height="1032" loading="lazy" decoding="async" alt="MachOKnife 概览页：左侧为分析页与结构树，右侧为体检结论、文件信息和空间分布" data-ialt="alt.main">
+          <figcaption><span class="tag">FIG. A</span><span data-i="br.cap">概览页：体检结论、构建与签名信息，以及空间都花在哪里。</span></figcaption>
+        </figure>
+      </div>
+      <div class="rv" style="margin-top:28px">
+        <figure class="detail">
+          <img src="assets/img/structure-1600.webp" srcset="assets/img/structure-800.webp 800w, assets/img/structure-1600.webp 1600w" sizes="(max-width: 1280px) 96vw, 1220px" width="1600" height="1032" loading="lazy" decoding="async" alt="结构页：上方为加载命令字段表，下方高亮对应的字节" data-ialt="alt.struct">
+          <figcaption><span class="tag">FIG. B</span><span data-i="br.cap2">结构页：选中一个字段，下方同步高亮它对应的原始字节。</span></figcaption>
         </figure>
       </div>
       <div class="callouts">
-        <div class="callout rv"><span class="n">A1</span><h3 data-i="c1.h">完整结构</h3><p data-i="c1.p">Mach 头、加载命令、段与节、dyld info / chained fixups、导出 trie、符号表 / 间接符号表 / 字符串表、代码签名、Objective-C 元数据与重定位。</p></div>
-        <div class="callout rv"><span class="n">A2</span><h3 data-i="c2.h">各种容器</h3><p data-ih="c2.p">单架构与通用（fat）二进制、静态库 <code>.a</code>，以及 dyld shared cache。</p></div>
-        <div class="callout rv"><span class="n">A3</span><h3 data-i="c3.h">RAW / RVA 双地址</h3><p data-i="c3.p">两种地址模式随时切换，字段级 Detail 表与十六进制 Data 视图并列。</p></div>
-        <div class="callout rv"><span class="n">A4</span><h3 data-i="c4.h">大文件不卡</h3><p data-i="c4.p">符号、字符串等重型分组按需解码，打开大型二进制依然流畅。</p></div>
-        <div class="callout rv"><span class="n">A5</span><h3 data-i="c5.h">搜索与复制</h3><p data-i="c5.p">结构搜索，⌘C 复制选中行，右键菜单复制或导出。</p></div>
-        <div class="callout rv"><span class="n">A6</span><h3 data-i="c6.h">顺手的打开方式</h3><p data-i="c6.p">拖放、「文件 › 打开」、访达「打开方式」与「打开最近使用」，最近文件在重启后保留。</p></div>
+        <div class="callout rv"><span class="n">A1</span><h3 data-i="c1.h">多标签</h3><p data-i="c1.p">每个文件一个标签，同时分析多个二进制；标签可以拖出、合并。拖入 App 或文件夹，可多选其中的二进制。</p></div>
+        <div class="callout rv"><span class="n">A2</span><h3 data-i="c2.h">依赖可直接修改</h3><p data-ih="c2.p">动态库路径与加载方式、rpath、install name、平台版本都能改；保存前预览差异，并自动保留备份。</p></div>
+        <div class="callout rv"><span class="n">A3</span><h3 data-i="c3.h">符号与字符串</h3><p data-i="c3.p">还原 Swift 与 C++ 名称，显示大小和来源库；几十万条也能边输边搜。</p></div>
+        <div class="callout rv"><span class="n">A4</span><h3 data-i="c4.h">Objective-C 头文件</h3><p data-i="c4.p">还原类、分类与协议的头文件，可按方法名搜索并导出。</p></div>
+        <div class="callout rv"><span class="n">A5</span><h3 data-i="c5.h">签名与权限</h3><p data-i="c5.p">查看证书链与 entitlements，并逐页核对内容是否在签名后被改动。</p></div>
+        <div class="callout rv"><span class="n">A6</span><h3 data-i="c6.h">完整结构树</h3><p data-i="c6.p">加载命令、chained fixups、导出 trie、重定位，以及静态库成员和 dyld 共享缓存，逐字段标出偏移与原始字节。</p></div>
       </div>
     </div>
   </section>
@@ -168,30 +174,30 @@
       <div class="sec-head rv">
         <div class="sec-no">03</div>
         <div>
-          <div class="tag" data-i="tl.tag">Tools 菜单</div>
+          <div class="tag" data-i="tl.tag">工具箱</div>
           <h2 data-i="tl.h">改写、打包、拆合与排查</h2>
-          <p data-i="tl.p">每个工具打开时都会自动带入工作区中当前打开的文件。</p>
+          <p data-i="tl.p">工具集中在一个窗口里，打开时自动带入当前文件；还差什么、会产生什么，底部都写得清楚。</p>
         </div>
       </div>
       <div class="tools-grid">
         <article class="tool wide rv">
           <div class="th"><span class="tag">DETAIL B</span><span class="tag">retag-platform</span></div>
-          <div class="tb"><h3 data-i="t1.h">Retag</h3><p data-i="t1.p">改写平台、最低系统版本与 SDK 元数据，例如把 iOS 切片转成 Mac Catalyst 切片。</p></div>
-          <div class="shot"><img src="assets/img/retag-800.webp" srcset="assets/img/retag-400.webp 400w, assets/img/retag-800.webp 800w" sizes="(max-width: 640px) 92vw, 600px" width="800" height="765" loading="lazy" decoding="async" alt="Retag 工具窗口" data-ialt="alt.retag"></div>
+          <div class="tb"><h3 data-i="t1.h">更改平台</h3><p data-i="t1.p">改写平台、最低系统版本与 SDK 元数据，例如把 iOS 切片转成 Mac Catalyst 切片。</p></div>
+          <div class="shot"><img src="assets/img/retag-800.webp" srcset="assets/img/retag-400.webp 400w, assets/img/retag-800.webp 800w" sizes="(max-width: 640px) 92vw, 600px" width="800" height="569" loading="lazy" decoding="async" alt="更改平台工具" data-ialt="alt.retag"></div>
         </article>
         <article class="tool wide rv">
           <div class="th"><span class="tag">DETAIL C</span><span class="tag">build-xcframework</span></div>
-          <div class="tb"><h3 data-i="t2.h">构建 XCFramework</h3><p data-i="t2.p">把 iOS 真机 / 模拟器静态库与头文件打包成 XCFramework，可选自动生成 Mac Catalyst 切片。</p></div>
-          <div class="shot"><img src="assets/img/xcframework-800.webp" srcset="assets/img/xcframework-400.webp 400w, assets/img/xcframework-800.webp 800w" sizes="(max-width: 640px) 92vw, 600px" width="800" height="969" loading="lazy" decoding="async" alt="构建 XCFramework 工具窗口" data-ialt="alt.xcf"></div>
+          <div class="tb"><h3 data-i="t2.h">制作 XCFramework</h3><p data-i="t2.p">把 iOS 真机 / 模拟器静态库与头文件打包成 XCFramework，可选自动生成 Mac Catalyst 切片。</p></div>
+          <div class="shot"><img src="assets/img/xcframework-800.webp" srcset="assets/img/xcframework-400.webp 400w, assets/img/xcframework-800.webp 800w" sizes="(max-width: 640px) 92vw, 600px" width="800" height="569" loading="lazy" decoding="async" alt="制作 XCFramework 工具" data-ialt="alt.xcf"></div>
         </article>
         <article class="tool rv">
           <div class="th"><span class="tag">DETAIL D</span><span class="tag">check-contamination</span></div>
-          <div class="tb"><h3 data-i="t3.h">二进制污染检查</h3><p data-i="t3.p">找出平台或架构与预期不符的切片，比如上架前混进去的模拟器切片。</p></div>
-          <div class="shot"><img src="assets/img/contamination-800.webp" srcset="assets/img/contamination-400.webp 400w, assets/img/contamination-800.webp 800w" sizes="(max-width: 640px) 92vw, 400px" width="800" height="716" loading="lazy" decoding="async" alt="二进制污染检查工具窗口" data-ialt="alt.cont"></div>
+          <div class="tb"><h3 data-i="t3.h">污染检查</h3><p data-i="t3.p">找出平台或架构与预期不符的切片，比如上架前混进去的模拟器切片。</p></div>
+          <div class="shot"><img src="assets/img/contamination-800.webp" srcset="assets/img/contamination-400.webp 400w, assets/img/contamination-800.webp 800w" sizes="(max-width: 640px) 92vw, 400px" width="800" height="569" loading="lazy" decoding="async" alt="污染检查工具" data-ialt="alt.cont"></div>
         </article>
         <article class="tool rv">
           <div class="th"><span class="tag">DETAIL E</span><span class="tag">merge · split · remove-arch</span></div>
-          <div class="tb"><h3 data-i="t4.h">合并 / 拆分 Mach-O</h3><p data-i="t4.p">把多个切片合并为通用文件，按架构拆分 fat 文件，或直接剔除不需要的架构。</p></div>
+          <div class="tb"><h3 data-i="t4.h">合并 / 拆分架构</h3><p data-i="t4.p">把多个切片合并为通用文件，按架构拆分 fat 文件，或直接剔除不需要的架构。</p></div>
           <div class="diagram" aria-hidden="true">
             <div class="dg-cap">/bin/ls · FAT · 3 slices</div>
             <div class="fat">
@@ -205,18 +211,15 @@
           </div>
         </article>
         <article class="tool rv">
-          <div class="th"><span class="tag">DETAIL F</span><span class="tag">summary</span></div>
-          <div class="tb"><h3 data-i="t5.h">Mach-O 摘要</h3><p data-i="t5.p">为二进制或静态库生成一页式报告，分析在后台进行，大文件也不卡界面。</p></div>
-          <div class="diagram report" aria-hidden="true">
-            <div class="dg-cap">summary ls-arm64</div>
-            <dl><dt>Kind</dt><dd>Fat Mach-O</dd><dt>Architectures</dt><dd>arm64</dd><dt>Platform</dt><dd>macos</dd><dt>Minimum OS</dt><dd>11.0.0</dd><dt>SDK</dt><dd>27.2.0</dd><dt>Load Commands</dt><dd>20</dd><dt>Segments</dt><dd>5</dd><dt>Symbols</dt><dd>92</dd></dl>
-          </div>
+          <div class="th"><span class="tag">DETAIL F</span><span class="tag">compare</span></div>
+          <div class="tb"><h3 data-i="t5.h">对比两个二进制</h3><p data-i="t5.p">比较两个文件或两个架构的依赖、节、权限、符号与 Objective-C 接口，看清两次构建之间到底变了什么。</p></div>
+          <div class="shot"><img src="assets/img/compare-800.webp" srcset="assets/img/compare-400.webp 400w, assets/img/compare-800.webp 800w" sizes="(max-width: 640px) 92vw, 400px" width="800" height="522" loading="lazy" decoding="async" alt="对比窗口，列出两个版本的差异" data-ialt="alt.cmp"></div>
         </article>
       </div>
       <div class="callouts" style="margin-top:28px">
-        <div class="callout rv"><span class="n">P1</span><h3 data-i="p1.h">三种界面语言</h3><p data-i="p1.p">English、简体中文、繁體中文，在偏好设置中即时切换。</p></div>
+        <div class="callout rv"><span class="n">P1</span><h3 data-i="p1.h">三种界面语言</h3><p data-i="p1.p">English、简体中文、繁體中文，在设置中即时切换。</p></div>
         <div class="callout rv"><span class="n">P2</span><h3 data-i="p2.h">外观与更新</h3><p data-i="p2.p">外观可跟随系统、浅色或深色；更新检查可选手动、每天或启动时。</p></div>
-        <div class="callout rv"><span class="n">P3</span><h3 data-i="p3.h">一键装 CLI</h3><p data-ih="p3.p">在「偏好设置 › CLI」中把随附的 <code>machoe-cli</code> 安装到你选的目录，也可以卸载。</p></div>
+        <div class="callout rv"><span class="n">P3</span><h3 data-i="p3.h">一键装 CLI</h3><p data-ih="p3.p">在「设置 › 命令行」中把随附的 <code>machoe-cli</code> 安装到你选的目录，也可以卸载。</p></div>
       </div>
     </div>
   </section>
@@ -256,6 +259,9 @@
                 <tr><td>list-dylibs</td><td data-i="cmd.list">列出依赖的 dylib 与 LC_RPATH，支持 --json</td></tr>
                 <tr><td>check-contamination</td><td data-i="cmd.check">检测与目标不符的平台或架构切片，不符时退出码为 1</td></tr>
                 <tr><td>validate</td><td data-i="cmd.validate">校验结构与签名元数据，有问题时退出码为 1</td></tr>
+                <tr><td>symbols · strings</td><td data-i="cmd.syms">列出符号，还原 Swift 与 C++ 名称；搜索字符串</td></tr>
+                <tr><td>objc-headers · entitlements</td><td data-i="cmd.objc">还原 Objective-C 头文件；输出 entitlements</td></tr>
+                <tr><td>compare</td><td data-i="cmd.compare">对比两个二进制，有差异时退出码为 1</td></tr>
                 <tr><td>merge · split</td><td data-i="cmd.merge">合并多个切片，或按架构拆分</td></tr>
                 <tr><td>remove-arch</td><td data-i="cmd.remove">从通用二进制或 fat 静态库中移除架构</td></tr>
                 <tr><td>retag-platform</td><td data-i="cmd.retag">改写平台、最低系统与 SDK 版本</td></tr>

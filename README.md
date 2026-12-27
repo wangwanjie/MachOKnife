@@ -14,11 +14,11 @@
   <a href="https://github.com/wangwanjie/MachOKnife/issues">Feedback</a>
 </p>
 
-MachOKnife pairs a MachOView-style structure browser with a set of everyday binary tools (retag, XCFramework packaging, merge / split / remove architectures, contamination checks) and ships the same tooling as a command-line utility, `machoe-cli`.
+Open a binary to see what it is, who signed it and whether anything is wrong, then go as deep as the raw bytes. Edit dependencies, change platforms, compare builds and package XCFrameworks — in the app or with the bundled command-line utility, `machoe-cli`.
 
-![MachOKnife main window: structure tree on the left, load commands of Sparkle.framework on the right](assets/screenshots/main-window.png)
+![MachOKnife overview page with health check and space map](assets/screenshots/main-window.png)
 
-<p align="center"><em>The main workspace: browse the structure tree on the left and inspect every field with its raw offset and bytes on the right.</em></p>
+<p align="center"><em>Open a binary and see what it is, whether anything is wrong, and where the space goes.</em></p>
 
 ## Download
 
@@ -35,43 +35,52 @@ Open the DMG, drag MachOKnife into Applications, then launch it from Application
 
 ## Features
 
-### Structure browser
+### Work on several binaries at once
 
-- Mach header, load commands, segments and sections, dyld info / chained fixups, export trie, symbol / indirect symbol / string tables, code signature, Objective-C metadata, and relocations, laid out like MachOView
-- thin and universal binaries, static libraries, and dyld shared caches
-- `RAW` / `RVA` address modes, a field-level `Detail` table and a hex `Data` view
-- structure search, ⌘C copy for the selected rows, and copy / export from the context menu
-- large binaries stay responsive: symbols, strings, and other heavy groups are decoded on demand
-- open files by drag and drop, `File > Open…`, Finder "Open With", or `File > Open Recent` (recent files survive relaunches)
+Every file opens in its own tab. Tabs can be reordered, dragged out into windows and merged again, and opening a file that is already open just switches to it. Drop an app, XCFramework or folder to pick from all the binaries inside; drop a framework to open its main binary directly.
 
-### Tools menu
+### Understand a binary in seconds
 
-Every tool opens pre-filled with the file currently open in the workspace.
+- **Overview** — what the file is, who signed it, a health check (missing libraries, encryption, unsigned or debuggable builds, writable+executable memory, build-machine paths) and a map of where the space goes
+- **Dependencies** — every library with its version, how many symbols are actually used, and where it resolves on disk. Change paths, link types, rpaths, install name and platform in place, review the diff, then save with an automatic backup and optional ad-hoc signing
+- **Symbols** — demangled Swift and C++ names, sizes, owning library, fast search over hundreds of thousands of entries
+- **Strings** — C and UTF-16 literals with address and section
+- **Objective-C** — reconstructed headers for classes, categories and protocols, searchable by method name
+- **Signature** — certificates, entitlements, and a page-by-page check that the contents still match the signature
+- **Hex** — smooth at any file size, with text/byte search, go to address and a value inspector
 
-- **Retag…** — rewrite platform, minimum OS, and SDK metadata (e.g. turn an iOS slice into a Mac Catalyst slice)
-- **Build XCFramework…** — package iOS device / simulator static libraries and headers into an XCFramework, optionally generating Mac Catalyst slices automatically
-- **Mach-O Summary…** — a one-page report for a binary or archive
-- **Check Binary Contamination…** — find slices whose platform or architecture doesn't match what you expect
-- **Merge / Split Mach-O…** — merge slices into a universal file, split a fat file per architecture, or strip unwanted architectures (for example simulator slices before an App Store upload)
+### Full structure browser
 
-| Retag | Build XCFramework |
+Below the analysis pages the sidebar lists the complete Mach-O structure: headers, load commands, sections, dyld info and chained fixups, export trie, symbol and string tables, code signature, relocations, static library members and dyld shared caches. Selecting a field highlights its bytes in the hex view underneath.
+
+![Structure browser with the matching bytes below](assets/screenshots/structure.png)
+
+![Dependencies: libraries, link types, symbols used and where they resolve](assets/screenshots/dependencies.png)
+
+### Compare
+
+Compare any two open files or architectures: metadata, libraries, sections, entitlements, exported and imported symbols, Objective-C interfaces.
+
+### Toolbox
+
+- **Change platform** — rewrite platform, minimum OS and SDK
+- **Merge / split architectures** — build, take apart or slim down universal files and static libraries
+- **Build XCFramework** — package device, simulator and Mac Catalyst libraries with headers
+- **Contamination check** — find slices or members built for the wrong platform or architecture
+
+| Compare | Change Platform |
 | --- | --- |
-| ![Retag tool](assets/screenshots/retag.png) | ![Build XCFramework tool](assets/screenshots/xcframework.png) |
+| ![Compare window](assets/screenshots/compare.png) | ![Change Platform tool](assets/screenshots/retag.png) |
 
-| Check Binary Contamination | Preferences › CLI |
+| Build XCFramework | Contamination Check |
 | --- | --- |
-| ![Binary contamination check](assets/screenshots/contamination.png) | ![Install the bundled CLI from Preferences](assets/screenshots/cli.png) |
+| ![Build XCFramework tool](assets/screenshots/xcframework.png) | ![Contamination Check tool](assets/screenshots/contamination.png) |
 
-### Preferences
-
-- **General** — language (English, 简体中文, 繁體中文; switches instantly)
-- **CLI** — install or uninstall the bundled `machoe-cli` into a directory of your choice
-- **Appearance** — follow system, light, or dark
-- **Updates** — manual, daily, or at-launch update checks
+English, 简体中文 and 繁體中文; light and dark.
 
 ## Command-line tool
 
-`machoe-cli` ships inside the app. Install it from **Preferences › CLI** (choose a directory on your `PATH`, such as `/usr/local/bin`), then:
+`machoe-cli` ships inside the app. Install it from **Settings › Command Line** (choose a directory on your `PATH`, such as `/usr/local/bin`), then:
 
 ```bash
 machoe-cli info /path/to/binary                # per-slice overview (add --json for machine-readable output)
@@ -88,11 +97,16 @@ machoe-cli build-xcframework --source-library libSDK.a --ios-simulator-source-li
 machoe-cli fix-dyld-cache-dylib libCacheStyle.dylib --output /tmp/libCacheStyle.fixed.dylib
 machoe-cli strip-signature /path/to/binary --output /tmp/binary
 machoe-cli validate /path/to/binary
+machoe-cli symbols /path/to/binary --kind exported --filter viewDidLoad
+machoe-cli strings /path/to/binary --filter https:// --min-length 8
+machoe-cli objc-headers /path/to/binary --filter AppDelegate --addresses
+machoe-cli entitlements /path/to/Some.app
+machoe-cli compare old/libSDK.dylib new/libSDK.dylib   # exits with 1 when they differ, like diff
 ```
 
 Run `machoe-cli help <command>` for every option. Conventions:
 
-- reports go to stdout and errors to stderr; usage errors exit with `64`, and failed checks (`validate`, `check-contamination` mismatches) exit with `1`
+- reports go to stdout and errors to stderr; usage errors exit with `64`, and failed checks (`validate`, `check-contamination` mismatches, `compare` differences) exit with `1`
 - editing commands never overwrite their input implicitly: `--output` must differ from the input, and `remove-arch` needs an explicit `--in-place` to rewrite a file
 - a single-value option given twice is rejected instead of silently picking one
 
